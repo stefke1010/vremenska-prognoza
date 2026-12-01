@@ -107,11 +107,22 @@ function getWeatherState(code) {
   return { text: 'Променљиво', theme: 'cloudy', scene: scenes.cloudy };
 }
 
-async function getWeather(city) {
+function formatPlaceName(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+async function getWeather(place) {
   try {
     errorMsg.classList.add('hidden');
-    
-    const geoRes = await fetch(`https://open-meteo.com{encodeURIComponent(city)}&count=1&language=sr`);
+    const cleanPlace = formatPlaceName(place);
+
+    const geoUrl = `https://open-meteo.com{encodeURIComponent(cleanPlace)}&count=5&format=json`;
+    const geoRes = await fetch(geoUrl);
     const geoData = await geoRes.json();
 
     if (!geoData.results || geoData.results.length === 0) {
@@ -120,9 +131,11 @@ async function getWeather(city) {
       return;
     }
 
-    const { latitude, longitude, name, country } = geoData.results;
+    const location = geoData.results[0];
+    const { latitude, longitude, name, admin1, country } = location;
 
-    const weatherRes = await fetch(`https://open-meteo.com{latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`);
+    const weatherUrl = `https://open-meteo.com{latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`;
+    const weatherRes = await fetch(weatherUrl);
     const weatherData = await weatherRes.json();
     const current = weatherData.current;
 
@@ -130,7 +143,10 @@ async function getWeather(city) {
 
     document.body.className = state.theme;
     weatherScene.innerHTML = state.scene;
-    cityNameEl.textContent = `${name}, ${country}`;
+
+    const locationParts = [name, admin1, country].filter(Boolean);
+    cityNameEl.textContent = locationParts.join(', ');
+
     tempEl.textContent = Math.round(current.temperature_2m);
     descEl.textContent = state.text;
     windEl.textContent = `${current.wind_speed_10m} km/h`;
@@ -144,15 +160,15 @@ async function getWeather(city) {
 }
 
 searchBtn.addEventListener('click', () => {
-  const city = cityInput.value.trim();
-  if (city) getWeather(city);
+  const place = cityInput.value.trim();
+  if (place) getWeather(place);
 });
 
 cityInput.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') {
-    const city = cityInput.value.trim();
-    if (city) getWeather(city);
+    const place = cityInput.value.trim();
+    if (place) getWeather(place);
   }
 });
 
-getWeather('Београд');
+getWeather('Beograd');
