@@ -118,8 +118,9 @@ async function getWeather(place) {
     const weatherUrl = new URL('https://' + weatherHost + '/v1/forecast');
     weatherUrl.searchParams.set('latitude', location.latitude);
     weatherUrl.searchParams.set('longitude', location.longitude);
-    weatherUrl.searchParams.set('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
+    weatherUrl.searchParams.set('current', 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m');
     weatherUrl.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min');
+    weatherUrl.searchParams.set('models', 'icon_seamless');
     weatherUrl.searchParams.set('timezone', 'auto');
 
     const weatherRes = await fetch(weatherUrl.href);
@@ -133,7 +134,8 @@ async function getWeather(place) {
     cityNameEl.textContent = location.title;
 
     tempEl.textContent = Math.round(current.temperature_2m);
-    descEl.textContent = state.text;
+    const feelsLike = Math.round(current.apparent_temperature);
+    descEl.textContent = state.text + ' (Субјективни осећај: ' + feelsLike + '°C)';
     windEl.textContent = current.wind_speed_10m + ' km/h';
     humidityEl.textContent = current.relative_humidity_2m + '%';
 
