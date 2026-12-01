@@ -9,11 +9,11 @@
 <body>
   <div class="weather-card" id="weather-card">
     <div class="search-box">
-      <input type="text" id="city-input" placeholder="Унеси град (нпр. Београд)...">
+      <input type="text" id="city-input" placeholder="Унеси град или село (нпр. Стублине)...">
       <button id="search-btn">Претражи</button>
     </div>
 
-    <p id="error-msg" class="error hidden">Град није пронађен. Покушај поново.</p>
+    <p id="error-msg" class="error hidden">Место није пронађено. Покушај поново.</p>
 
     <div id="weather-info" class="weather-info hidden">
       <h2 id="city-name">--</h2>
@@ -32,6 +32,11 @@
           <span>Влажност</span>
           <strong id="humidity">--%</strong>
         </div>
+      </div>
+
+      <div class="weekly-section">
+        <h3>Прогноза за 7 дана</h3>
+        <div id="weekly-list" class="weekly-list"></div>
       </div>
     </div>
   </div>
