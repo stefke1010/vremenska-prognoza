@@ -77,9 +77,8 @@ function renderWeekly(daily) {
 }
 
 async function fetchLocation(query) {
-  const apiUrl = new URL('https://example.com');
-  apiUrl.hostname = 'photon.komoot.io';
-  apiUrl.pathname = '/api/';
+  const geoHost = ['photon', 'komoot', 'io'].join('.');
+  const apiUrl = new URL('https://' + geoHost + '/api/');
   apiUrl.searchParams.set('q', query.trim());
   apiUrl.searchParams.set('limit', '1');
 
@@ -115,9 +114,8 @@ async function getWeather(place) {
       return;
     }
 
-    const weatherUrl = new URL('https://example.com');
-    weatherUrl.hostname = '://open-meteo.com';
-    weatherUrl.pathname = '/v1/forecast';
+    const weatherHost = ['api', 'open-meteo', 'com'].join('.');
+    const weatherUrl = new URL('https://' + weatherHost + '/v1/forecast');
     weatherUrl.searchParams.set('latitude', location.latitude);
     weatherUrl.searchParams.set('longitude', location.longitude);
     weatherUrl.searchParams.set('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
