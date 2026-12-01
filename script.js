@@ -77,22 +77,28 @@ function renderWeekly(daily) {
 }
 
 async function fetchLocation(query) {
-  const osmUrl = new URL('https://openstreetmap.org');
-  osmUrl.searchParams.set('q', query.trim());
-  osmUrl.searchParams.set('format', 'json');
-  osmUrl.searchParams.set('limit', '1');
-  osmUrl.searchParams.set('accept-language', 'sr');
+  const apiUrl = new URL('https://example.com');
+  apiUrl.hostname = 'photon.komoot.io';
+  apiUrl.pathname = '/api/';
+  apiUrl.searchParams.set('q', query.trim());
+  apiUrl.searchParams.set('limit', '1');
 
-  const res = await fetch(osmUrl.href);
+  const res = await fetch(apiUrl.href);
   const data = await res.json();
 
-  if (Array.isArray(data) && data.length > 0) {
-    const place = data.at(0);
-    const shortTitle = place.display_name.split(',').slice(0, 3).join(',');
+  if (data.features && data.features.length > 0) {
+    const item = data.features.at(0);
+    const coords = item.geometry.coordinates;
+    const props = item.properties;
+    const titleParts = [props.name, props.city || props.county || props.state, props.country].filter(Boolean);
+    const uniqueParts = titleParts.filter(function(val, idx, arr) {
+      return arr.indexOf(val) === idx;
+    });
+
     return {
-      latitude: place.lat,
-      longitude: place.lon,
-      title: shortTitle
+      longitude: coords.at(0),
+      latitude: coords.at(1),
+      title: uniqueParts.join(', ')
     };
   }
   return null;
@@ -109,7 +115,9 @@ async function getWeather(place) {
       return;
     }
 
-    const weatherUrl = new URL('https://open-meteo.com');
+    const weatherUrl = new URL('https://example.com');
+    weatherUrl.hostname = '://open-meteo.com';
+    weatherUrl.pathname = '/v1/forecast';
     weatherUrl.searchParams.set('latitude', location.latitude);
     weatherUrl.searchParams.set('longitude', location.longitude);
     weatherUrl.searchParams.set('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
