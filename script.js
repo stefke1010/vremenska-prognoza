@@ -54,16 +54,16 @@ function getDayName(dateString, index) {
   if (index === 1) return 'Сутра';
   const days = ['Недеља', 'Понедељак', 'Уторак', 'Среда', 'Четвртак', 'Петак', 'Субота'];
   const date = new Date(dateString + 'T00:00:00');
-  return days[date.getDay()];
+  return days.at(date.getDay());
 }
 
 function renderWeekly(daily) {
   weeklyList.innerHTML = '';
   for (let i = 0; i < daily.time.length; i++) {
-    const dayState = getWeatherState(daily.weather_code[i]);
-    const dayLabel = getDayName(daily.time[i], i);
-    const minTemp = Math.round(daily.temperature_2m_min[i]);
-    const maxTemp = Math.round(daily.temperature_2m_max[i]);
+    const dayState = getWeatherState(daily.weather_code.at(i));
+    const dayLabel = getDayName(daily.time.at(i), i);
+    const minTemp = Math.round(daily.temperature_2m_min.at(i));
+    const maxTemp = Math.round(daily.temperature_2m_max.at(i));
 
     const row = document.createElement('div');
     row.className = 'day-row';
@@ -86,14 +86,14 @@ async function fetchLocation(query) {
   const res = await fetch(url.href);
   const data = await res.json();
   if (data.results && data.results.length > 0) {
-    return data.results[0];
+    return data.results.at(0);
   }
 
   url.searchParams.delete('language');
   const fallbackRes = await fetch(url.href);
   const fallbackData = await fallbackRes.json();
   if (fallbackData.results && fallbackData.results.length > 0) {
-    return fallbackData.results[0];
+    return fallbackData.results.at(0);
   }
 
   return null;
