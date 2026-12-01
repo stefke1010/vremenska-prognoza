@@ -49,17 +49,6 @@ function getWeatherState(code) {
   return { text: 'Променљиво', short: 'Променљиво', theme: 'cloudy', scene: scenes.cloudy, mini: miniIcons.cloudy };
 }
 
-function formatPlaceName(text) {
-  return text
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .map(function(word) {
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
-    .join(' ');
-}
-
 function getDayName(dateString, index) {
   if (index === 0) return 'Данас';
   if (index === 1) return 'Сутра';
@@ -87,35 +76,48 @@ function renderWeekly(daily) {
   }
 }
 
+async function fetchLocation(query) {
+  const url = new URL('https://open-meteo.com');
+  url.searchParams.set('name', query.trim());
+  url.searchParams.set('count', '5');
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('language', 'sr');
+
+  const res = await fetch(url.href);
+  const data = await res.json();
+  if (data.results && data.results.length > 0) {
+    return data.results[0];
+  }
+
+  url.searchParams.delete('language');
+  const fallbackRes = await fetch(url.href);
+  const fallbackData = await fallbackRes.json();
+  if (fallbackData.results && fallbackData.results.length > 0) {
+    return fallbackData.results[0];
+  }
+
+  return null;
+}
+
 async function getWeather(place) {
   try {
     errorMsg.classList.add('hidden');
-    const cleanPlace = formatPlaceName(place);
+    const location = await fetchLocation(place);
 
-    const geoUrl = new URL('https://open-meteo.com');
-    geoUrl.searchParams.append('name', cleanPlace);
-    geoUrl.searchParams.append('count', '5');
-    geoUrl.searchParams.append('format', 'json');
-
-    const geoRes = await fetch(geoUrl.toString());
-    const geoData = await geoRes.json();
-
-    if (!geoData.results || geoData.results.length === 0) {
+    if (!location) {
       weatherInfo.classList.add('hidden');
       errorMsg.classList.remove('hidden');
       return;
     }
 
-    const location = geoData.results[0];
-
     const weatherUrl = new URL('https://open-meteo.com');
-    weatherUrl.searchParams.append('latitude', location.latitude);
-    weatherUrl.searchParams.append('longitude', location.longitude);
-    weatherUrl.searchParams.append('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
-    weatherUrl.searchParams.append('daily', 'weather_code,temperature_2m_max,temperature_2m_min');
-    weatherUrl.searchParams.append('timezone', 'auto');
+    weatherUrl.searchParams.set('latitude', location.latitude);
+    weatherUrl.searchParams.set('longitude', location.longitude);
+    weatherUrl.searchParams.set('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
+    weatherUrl.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min');
+    weatherUrl.searchParams.set('timezone', 'auto');
 
-    const weatherRes = await fetch(weatherUrl.toString());
+    const weatherRes = await fetch(weatherUrl.href);
     const weatherData = await weatherRes.json();
     const current = weatherData.current;
 
