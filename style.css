@@ -37,21 +37,21 @@ body.stormy {
 }
 
 .weather-card {
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 28px;
+  padding: 26px;
   border-radius: 20px;
   width: 100%;
-  max-width: 420px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  max-width: 440px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
   text-align: center;
 }
 
 .search-box {
   display: flex;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .search-box input {
@@ -98,15 +98,15 @@ body.stormy {
 }
 
 .weather-info h2 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .scene-box {
   width: 100%;
-  height: 170px;
-  margin: 10px auto;
+  height: 165px;
+  margin: 6px auto;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -119,24 +119,25 @@ body.stormy {
 }
 
 .temp {
-  font-size: 3.4rem;
+  font-size: 3.2rem;
   font-weight: 700;
   line-height: 1;
-  margin: 8px 0;
+  margin: 6px 0;
 }
 
 .description {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   color: #e2e8f0;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .details {
   display: flex;
   justify-content: space-around;
   background: rgba(255, 255, 255, 0.08);
-  padding: 14px;
+  padding: 12px;
   border-radius: 12px;
+  margin-bottom: 20px;
 }
 
 .detail-item {
@@ -152,6 +153,66 @@ body.stormy {
 
 .detail-item strong {
   font-size: 1.05rem;
+}
+
+.weekly-section {
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 16px;
+}
+
+.weekly-section h3 {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.weekly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.day-name {
+  width: 105px;
+  font-weight: 500;
+}
+
+.day-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.day-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.day-temps {
+  font-weight: 600;
+  min-width: 72px;
+  text-align: right;
+}
+
+.temp-min {
+  color: #94a3b8;
+  font-weight: 400;
+  margin-right: 6px;
 }
 
 @keyframes spinSlow {
