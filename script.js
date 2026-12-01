@@ -77,25 +77,24 @@ function renderWeekly(daily) {
 }
 
 async function fetchLocation(query) {
-  const url = new URL('https://open-meteo.com');
-  url.searchParams.set('name', query.trim());
-  url.searchParams.set('count', '5');
-  url.searchParams.set('format', 'json');
-  url.searchParams.set('language', 'sr');
+  const osmUrl = new URL('https://openstreetmap.org');
+  osmUrl.searchParams.set('q', query.trim());
+  osmUrl.searchParams.set('format', 'json');
+  osmUrl.searchParams.set('limit', '1');
+  osmUrl.searchParams.set('accept-language', 'sr');
 
-  const res = await fetch(url.href);
+  const res = await fetch(osmUrl.href);
   const data = await res.json();
-  if (data.results && data.results.length > 0) {
-    return data.results.at(0);
-  }
 
-  url.searchParams.delete('language');
-  const fallbackRes = await fetch(url.href);
-  const fallbackData = await fallbackRes.json();
-  if (fallbackData.results && fallbackData.results.length > 0) {
-    return fallbackData.results.at(0);
+  if (Array.isArray(data) && data.length > 0) {
+    const place = data.at(0);
+    const shortTitle = place.display_name.split(',').slice(0, 3).join(',');
+    return {
+      latitude: place.lat,
+      longitude: place.lon,
+      title: shortTitle
+    };
   }
-
   return null;
 }
 
@@ -125,9 +124,7 @@ async function getWeather(place) {
 
     document.body.className = state.theme;
     weatherScene.innerHTML = state.scene;
-
-    const locationParts = [location.name, location.admin1, location.country].filter(Boolean);
-    cityNameEl.textContent = locationParts.join(', ');
+    cityNameEl.textContent = location.title;
 
     tempEl.textContent = Math.round(current.temperature_2m);
     descEl.textContent = state.text;
@@ -137,6 +134,7 @@ async function getWeather(place) {
     renderWeekly(weatherData.daily);
     weatherInfo.classList.remove('hidden');
   } catch (error) {
+    console.error('Грешка при учитавању прогнозе:', error);
     weatherInfo.classList.add('hidden');
     errorMsg.classList.remove('hidden');
   }
@@ -154,4 +152,4 @@ cityInput.addEventListener('keypress', function(e) {
   }
 });
 
-getWeather('Stubline');
+getWeather('Стублине');
