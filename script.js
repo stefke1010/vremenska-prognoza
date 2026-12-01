@@ -92,8 +92,12 @@ async function getWeather(place) {
     errorMsg.classList.add('hidden');
     const cleanPlace = formatPlaceName(place);
 
-    const geoUrl = 'https://open-meteo.com' + encodeURIComponent(cleanPlace) + '&count=5&format=json';
-    const geoRes = await fetch(geoUrl);
+    const geoUrl = new URL('https://open-meteo.com');
+    geoUrl.searchParams.append('name', cleanPlace);
+    geoUrl.searchParams.append('count', '5');
+    geoUrl.searchParams.append('format', 'json');
+
+    const geoRes = await fetch(geoUrl.toString());
     const geoData = await geoRes.json();
 
     if (!geoData.results || geoData.results.length === 0) {
@@ -102,17 +106,16 @@ async function getWeather(place) {
       return;
     }
 
-    const location = geoData.results;
-    const latitude = location.latitude;
-    const longitude = location.longitude;
+    const location = geoData.results[0];
 
-    const weatherUrl = 'https://open-meteo.com' + latitude +
-      '&longitude=' + longitude +
-      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
-      '&timezone=auto';
+    const weatherUrl = new URL('https://open-meteo.com');
+    weatherUrl.searchParams.append('latitude', location.latitude);
+    weatherUrl.searchParams.append('longitude', location.longitude);
+    weatherUrl.searchParams.append('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
+    weatherUrl.searchParams.append('daily', 'weather_code,temperature_2m_max,temperature_2m_min');
+    weatherUrl.searchParams.append('timezone', 'auto');
 
-    const weatherRes = await fetch(weatherUrl);
+    const weatherRes = await fetch(weatherUrl.toString());
     const weatherData = await weatherRes.json();
     const current = weatherData.current;
 
